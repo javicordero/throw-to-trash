@@ -1,5 +1,9 @@
 <p align="center"><img src="packaging/windows/icon-256.png" width="92" alt=""></p>
 <h1 align="center">Lanzar a la papelera</h1>
+<p align="center">
+  <strong>¿Te gusta Lanzar a la papelera?</strong><br>
+  <a href="https://ko-fi.com/javicordero"><img alt="Apoya su desarrollo en Ko-fi" src="https://img.shields.io/badge/Apoya%20su%20desarrollo%20en%20Ko--fi-E85B25?style=flat&amp;logo=ko-fi&amp;logoColor=white" height="26"></a>
+</p>
 <p align="center"><a href="README.md">English</a> · <strong>Español</strong></p>
 
 Haz clic derecho en un archivo, elige **Lanzar a la papelera** y lánzalo como una bola de papel. El propio icono se arruga, y el papel toma un color y un tono de sonido según el tipo de archivo. Si encestas, el archivo va a la papelera del sistema. Si fallas, vuelves a tirar.

@@ -1,5 +1,9 @@
 <p align="center"><img src="packaging/windows/icon-256.png" width="92" alt=""></p>
 <h1 align="center">Throw to Trash</h1>
+<p align="center">
+  <strong>Enjoying Throw to Trash?</strong><br>
+  <a href="https://ko-fi.com/javicordero"><img alt="Support development on Ko-fi" src="https://img.shields.io/badge/Support%20development%20on%20Ko--fi-E85B25?style=flat&amp;logo=ko-fi&amp;logoColor=white" height="26"></a>
+</p>
 <p align="center"><strong>English</strong> · <a href="README.es.md">Español</a></p>
 
 Right-click a file, choose **Throw to Trash**, and flick the crumpled paper ball into the basket. The icon itself crumples, and the paper takes a colour and a sound pitch that hint at the file type. Score and the file goes to your system trash. Miss and you get another shot.
