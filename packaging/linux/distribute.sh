@@ -1,5 +1,6 @@
 #!/bin/bash
-# Linux x86_64: provide dpkg-deb, appimagetool and an already built release.
+# Linux x86_64: provide dpkg-deb, appimagetool, patchelf, libxkbcommon-x11 and
+# an already built release.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
@@ -36,12 +37,23 @@ Architecture: amd64
 Maintainer: Javier Cordero <javicordero@users.noreply.github.com>
 Section: utils
 Priority: optional
-Depends: python3 (>= 3.9), libc6 (>= ${glibc#GLIBC_}), libgcc-s1, libxkbcommon0
+Depends: python3 (>= 3.9), libc6 (>= ${glibc#GLIBC_}), libgcc-s1, libxkbcommon0, libxkbcommon-x11-0
 Description: Throw files into the trash with a paper ball
  Run throw-trash --install as your regular user to enable file manager actions.
 CONTROL
 dpkg-deb --root-owner-group -Zxz --build "$tmp/app" "$out/throw-trash_${version}-1_amd64.deb"
 rm -r "$tmp/app/DEBIAN"
+# Not every X11 system has these, and an AppImage cannot install dependencies.
+# The .deb above declares them instead.
+for lib in libxkbcommon.so.0 libxkbcommon-x11.so.0 libxcb-xkb.so.1; do
+    path=$(ldconfig -p | awk -v name="$lib" '$1 == name && /x86-64/ && !found { print $NF; found = 1 }')
+    [[ -n "$path" ]] || { echo "Missing $lib on the build system" >&2; exit 1; }
+    install -m644 "$path" "$base/lib/throw-trash/$lib"
+    patchelf --set-rpath '$ORIGIN' "$base/lib/throw-trash/$lib"
+    # Ship the license of each bundled library (Debian layout).
+    package=$(dpkg-query -S "*/$lib" | head -n 1 | cut -d: -f1)
+    install -m644 "/usr/share/doc/$package/copyright" "$base/share/doc/throw-trash/$package.copyright"
+done
 cp "$desktop" "$tmp/app/"
 cp packaging/windows/icon-256.png "$tmp/app/throw-trash.png"
 mv "$base/bin/throw-trash" "$tmp/app/AppRun"

@@ -9,7 +9,12 @@ fn main() {
     println!("cargo:rerun-if-changed=../../packaging/windows/throw-trash.ico");
     println!("cargo:rerun-if-env-changed=RC");
 
-    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+    let target_os = env::var("CARGO_CFG_TARGET_OS");
+    if target_os.as_deref() == Ok("linux") {
+        // The AppImage ships the X11 keyboard libraries next to the binary.
+        println!("cargo:rustc-link-arg-bin=throw-trash=-Wl,-rpath,$ORIGIN");
+    }
+    if target_os.as_deref() == Ok("windows") {
         // Rune's debug layout can exceed the 1 MiB default Windows main stack.
         let flag = if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
             "/STACK:16777216"
