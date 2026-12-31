@@ -17,6 +17,8 @@ ID = "throw-trash-1710000000000-1"
 LABEL = "Name=Throw to Trash\nName[es]=Lanzar a la papelera"
 ICON = "throw-trash"
 ICON_PATH = DATA / f"icons/hicolor/256x256/apps/{ICON}.png"
+# Bundled by the AppImage; the binary loads them from its own directory.
+LIBS = ("libxkbcommon.so.0", "libxkbcommon-x11.so.0", "libxcb-xkb.so.1")
 MANAGERS = {
     "dolphin": "kio/servicemenus/throw-trash.desktop",
     "nemo": "nemo/actions/throw-trash.nemo_action",
@@ -177,6 +179,13 @@ def main():
         if not icon.is_file():
             parser.error("Missing icon-256.png")
         write(BIN, args.binary.read_bytes(), 0o755)
+        for name in LIBS:
+            lib = args.binary.parent / name
+            if lib.is_file():
+                write(BIN.with_name(name), lib.read_bytes())
+            else:
+                # A previous AppImage copy must not shadow the system library.
+                BIN.with_name(name).unlink(missing_ok=True)
         write(BIN.with_name(".icon-installed"), (MARK + "\n").encode())
         write(ICON_PATH, icon.read_bytes())
         write(marker, (MARK + "\n").encode())
@@ -198,6 +207,8 @@ def main():
                 print(f"Requires {manager}-python / python3-{manager}")
     if args.uninstall:
         BIN.unlink(missing_ok=True)
+        for name in LIBS:
+            BIN.with_name(name).unlink(missing_ok=True)
         ICON_PATH.unlink(missing_ok=True)
         BIN.with_name(".icon-installed").unlink(missing_ok=True)
         marker.unlink(missing_ok=True)

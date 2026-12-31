@@ -45,6 +45,20 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual([p for p in self.root.rglob("*") if p.is_file()], [self.uca])
         self.assertEqual(ET.parse(self.uca).findtext("action/name"), "A & B")
 
+    def test_bundled_libraries(self):
+        source = self.root / "source"
+        source.mkdir()
+        (source / "throw-trash").touch(mode=0o755)
+        (source / "libxkbcommon-x11.so.0").write_bytes(b"lib")
+        installed = self.binary.with_name("libxkbcommon-x11.so.0")
+        self.install("--binary", str(source / "throw-trash"))
+        self.assertEqual(installed.read_bytes(), b"lib")
+        self.install()  # A build without bundled libraries drops the old copy.
+        self.assertFalse(installed.exists())
+        self.install("--binary", str(source / "throw-trash"))
+        self.install("--uninstall")
+        self.assertFalse(self.binary.parent.exists())
+
     def test_plasma_desktop_and_local_files(self):
         (self.root / "plasmashell").touch(mode=0o755)
         self.install()

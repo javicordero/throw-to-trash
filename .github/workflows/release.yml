@@ -4,6 +4,10 @@ on:
   push:
     tags:
       - "v*"
+  pull_request:
+    paths:
+      - "packaging/**"
+      - ".github/workflows/release.yml"
   workflow_dispatch:
 
 permissions:
@@ -38,7 +42,7 @@ jobs:
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libasound2-dev libfontconfig1-dev python3 dpkg file curl
+          sudo apt-get install -y build-essential pkg-config libasound2-dev libfontconfig1-dev python3 dpkg file curl patchelf libxkbcommon0 libxkbcommon-x11-0 libxcb-xkb1
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.100.1"
@@ -57,6 +61,8 @@ jobs:
           chmod +x /tmp/appimagetool
           sudo mv /tmp/appimagetool /usr/local/bin/appimagetool
           APPIMAGE_EXTRACT_AND_RUN=1 ./packaging/linux/distribute.sh
+      - name: Test AppImage on a clean system
+        run: docker run --rm -v "$PWD:/src:ro" ubuntu:22.04 bash -c '/src/packaging/linux/smoke_test.sh /src/packaging/out/*.AppImage'
       - uses: actions/upload-artifact@v4
         with:
           name: linux-assets
